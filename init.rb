@@ -1,6 +1,6 @@
 require_relative 'lib/user_visibility_restriction'
 
-Redmine::Plugin.register :redmine_plugin_user_visibility_restriction do
+Redmine::Plugin.register :redmine_plugin_user_visibility do
   name 'Redmine User Visibility Restriction'
   author 'Jonathan Cormier'
   description 'Restricts user profile visibility to admins and the user themselves'
