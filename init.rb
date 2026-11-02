@@ -1,10 +1,13 @@
-require_relative 'lib/user_visibility_restriction'
-
 Redmine::Plugin.register :redmine_plugin_user_visibility do
   name 'Redmine User Visibility Restriction'
   author 'Jonathan Cormier'
-  description 'Restricts user profile visibility to admins and the user themselves'
-  version '1.0.0'
-  url 'https://gitlab.syr.criticallink.com/critical-link/it/redmine-plugin-user-visibility'
+  description 'Hides user logins and emails from everyone except admins, the user, and a staff group'
+  version '2.0.0'
+  url 'https://github.com/CriticalLink/redmine_plugin_user_visibility'
   author_url 'https://www.criticallink.com'
+
+  requires_redmine version_or_higher: '6.1.0'
+
+  settings default: { 'staff_group_id' => '' },
+           partial: 'settings/redmine_plugin_user_visibility'
 end

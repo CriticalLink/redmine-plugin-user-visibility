@@ -1,0 +1,7 @@
+<p>
+  <%= label_tag 'settings[staff_group_id]', l(:label_user_visibility_staff_group) %>
+  <%= select_tag 'settings[staff_group_id]',
+                 options_for_select([['', '']] + Group.givable.sorted.map { |g| [g.name, g.id.to_s] },
+                                    settings['staff_group_id'].to_s) %>
+  <em class="info"><%= l(:text_user_visibility_staff_group) %></em>
+</p>
