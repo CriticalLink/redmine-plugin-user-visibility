@@ -2,16 +2,23 @@
 
 ## Description
 
-Hides a user's **login** and **email** from everyone except:
+Hides a user's **email** and **login** from everyone except:
 
 - admins,
 - the user themselves,
 - members of a configurable staff group.
 
 Everyone else (anonymous visitors, customers) still sees the profile page and
-the `/users/:id.json` API response, just without those two fields. A user who
-ticked "Hide my email address" keeps it hidden from staff too; admins still
-get it through the API, as in core.
+the `/users/:id.json` API response, just without those fields.
+
+- **Email:** hidden everywhere Redmine checks "Hide my email address": the
+  profile page, the users API, Atom feeds, and plugins that honour the same
+  preference (e.g. additionals' `{{members}}` / `{{group_users}}` macros).
+  A user who ticked "Hide my email address" keeps it hidden from staff too;
+  admins still get it through the API, as in core.
+- **Login:** hidden on the profile page and in the users API only. Logins
+  still appear in @mentions, mention autocomplete and some plugin macros, so
+  treat this as reducing exposure, not as a secret.
 
 Which users anyone can open at all is still governed by core's per-role
 "Users visibility" setting.
@@ -23,16 +30,24 @@ Which users anyone can open at all is still governed by core's per-role
 2. Restart Redmine.
 3. Administration > Plugins > Redmine User Visibility Restriction >
    Configure: pick the staff group. Until a group is chosen, only admins and
-   the user themselves see logins and emails.
+   the user themselves see logins and emails. If the chosen group is later
+   deleted, the settings page says so.
 
 ## How it works
 
-The plugin overrides `users/show.html.erb` and `users/show.api.rsb` with
-copies of Redmine 6.1's views in which only the login and email lines are
-changed. `test/unit/view_overrides_test.rb` undoes those edits and compares the
-result with the running Redmine's own views, so a Redmine upgrade that changes
-either view fails the test; refresh the copies from the new core views and
-re-apply the two edits.
+- **Email:** `UserPreference#hide_mail` reads as true for viewers who may not
+  see the user's details. Only the reader changes; the stored value, and
+  what the user sees on their own account page, stay as they are.
+- **Login:** the plugin overrides `users/show.html.erb` and
+  `users/show.api.rsb` with copies of Redmine 6.1's views in which only the
+  login line is changed. `test/unit/view_overrides_test.rb` undoes that edit
+  and compares the result with the running Redmine's own views, so a Redmine
+  upgrade that changes either view fails the test; refresh the copies from
+  the new core views and re-apply the edit.
+
+Side effect: two core API tests that expect a non-admin to get another
+user's `login` (`test/integration/api_test/users_test.rb`) fail with the
+plugin installed.
 
 ## Tests
 
@@ -42,4 +57,4 @@ From the Redmine root:
 
 ## Compatibility
 
-- Redmine 6.1+
+- Redmine 6.1 and 7.0

@@ -1,3 +1,4 @@
 en:
   label_user_visibility_staff_group: Staff group
-  text_user_visibility_staff_group: Members of this group, admins, and the user themselves see a user's login and email on the profile page and in the API. Leave blank for admins and the user only.
+  text_user_visibility_staff_group: Members of this group, admins, and the user themselves see a user's login and email. Leave blank for admins and the user only.
+  text_user_visibility_missing_group: "The configured staff group (id %{id}) no longer exists, so only admins and the user themselves see logins and emails. Pick a group and save."

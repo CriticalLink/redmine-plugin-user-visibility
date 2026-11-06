@@ -68,6 +68,30 @@ class UserDetailsVisibilityTest < Redmine::IntegrationTest
       get '/settings/plugin/redmine_plugin_user_visibility'
       assert_response :success
       assert_select 'select[name=?] option[selected][value="10"]', 'settings[staff_group_id]', text: 'A Team'
+      assert_select '.user-visibility-missing-group', 0
+    end
+  end
+
+  test "settings page warns when the configured group no longer exists" do
+    with_settings plugin_redmine_plugin_user_visibility: { 'staff_group_id' => '999' } do
+      log_user('admin', 'admin')
+      get '/settings/plugin/redmine_plugin_user_visibility'
+      assert_response :success
+      assert_select '.user-visibility-missing-group', text: /999/
+    end
+  end
+
+  test "atom feeds leave out the author's email except for staff" do
+    issue = Issue.generate!(project_id: 1, author_id: 3, subject: 'Feed email check')
+    with_settings plugin_redmine_plugin_user_visibility: STAFF do
+      get "/projects/ecookbook/issues.atom"
+      assert_response :success
+      assert_includes response.body, issue.subject
+      assert_not_includes response.body, 'dlopper@somenet.foo'
+
+      get "/projects/ecookbook/issues.atom", params: { key: User.find(8).atom_key }
+      assert_response :success
+      assert_includes response.body, '<email>dlopper@somenet.foo</email>'
     end
   end
 

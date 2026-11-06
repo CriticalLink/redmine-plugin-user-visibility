@@ -1,7 +1,11 @@
+<% staff_group_id = settings['staff_group_id'].to_s %>
+<% if staff_group_id.present? && !Group.givable.exists?(staff_group_id.to_i) %>
+  <p class="warning user-visibility-missing-group"><%= l(:text_user_visibility_missing_group, id: staff_group_id) %></p>
+<% end %>
 <p>
   <%= label_tag 'settings[staff_group_id]', l(:label_user_visibility_staff_group) %>
   <%= select_tag 'settings[staff_group_id]',
                  options_for_select([['', '']] + Group.givable.sorted.map { |g| [g.name, g.id.to_s] },
-                                    settings['staff_group_id'].to_s) %>
+                                    staff_group_id) %>
   <em class="info"><%= l(:text_user_visibility_staff_group) %></em>
 </p>

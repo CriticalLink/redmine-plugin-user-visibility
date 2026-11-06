@@ -4,7 +4,7 @@ api.user do
   api.admin      @user.admin? if User.current.admin? || (User.current == @user)
   api.firstname  @user.firstname
   api.lastname   @user.lastname
-  api.mail       @user.mail if User.current.admin? || (!@user.pref.hide_mail && RedminePluginUserVisibility.details_visible?(@user))
+  api.mail       @user.mail if User.current.admin? || !@user.pref.hide_mail
   api.created_on @user.created_on
   api.updated_on @user.updated_on
   api.last_login_on     @user.last_login_on
