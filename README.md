@@ -15,7 +15,9 @@ the `/users/:id.json` API response, just without those fields.
   profile page, the users API, Atom feeds, and plugins that honour the same
   preference (e.g. additionals' `{{members}}` / `{{group_users}}` macros).
   A user who ticked "Hide my email address" keeps it hidden from staff too;
-  admins still get it through the API, as in core.
+  admins still get it through the API, as in core. User autocompletes
+  (watchers, mentions, members, zenedit) no longer match on email for these
+  viewers, so a guessed address can't be confirmed by typing it.
 - **Login:** hidden on the profile page and in the users API only. Logins
   still appear in @mentions, mention autocomplete and some plugin macros, so
   treat this as reducing exposure, not as a secret.
@@ -38,6 +40,8 @@ Which users anyone can open at all is still governed by core's per-role
 - **Email:** `UserPreference#hide_mail` reads as true for viewers who may not
   see the user's details. Only the reader changes; the stored value, and
   what the user sees on their own account page, stay as they are.
+- **Autocomplete:** `Principal.like` keeps core's matching, narrowed to
+  login and name matches for viewers who may not see emails.
 - **Login:** the plugin overrides `users/show.html.erb` and
   `users/show.api.rsb` with copies of Redmine 6.1's views in which only the
   login line is changed. `test/unit/view_overrides_test.rb` undoes that edit
@@ -45,9 +49,11 @@ Which users anyone can open at all is still governed by core's per-role
   upgrade that changes either view fails the test; refresh the copies from
   the new core views and re-apply the edit.
 
-Side effect: two core API tests that expect a non-admin to get another
-user's `login` (`test/integration/api_test/users_test.rb`) fail with the
-plugin installed.
+Side effects: three core tests fail with the plugin installed, by design.
+Two users API tests (`test/integration/api_test/users_test.rb`) expect a
+non-admin to get another user's `login`, and
+`PrincipalTest#test_like_scope_should_search_mail` expects user search to
+match emails for a non-staff viewer.
 
 ## Tests
 

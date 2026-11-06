@@ -12,6 +12,11 @@ Redmine::Plugin.register :redmine_plugin_user_visibility do
            partial: 'settings/redmine_plugin_user_visibility'
 end
 
-Rails.application.config.after_initialize do
+# Redmine loads init.rb from a to_prepare hook, so this runs again after every
+# code reload, against the freshly loaded classes.
+unless UserPreference < RedminePluginUserVisibility::UserPreferencePatch
   UserPreference.prepend RedminePluginUserVisibility::UserPreferencePatch
+end
+unless Principal.singleton_class < RedminePluginUserVisibility::PrincipalLikePatch
+  Principal.singleton_class.prepend RedminePluginUserVisibility::PrincipalLikePatch
 end
